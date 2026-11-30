@@ -301,15 +301,8 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
         break;
 
       case 'MOST':
-        entries.push({ label: 'Rodzaj kabla', value: d.rodzajKabla ? d.rodzajKabla : '—' });
-        entries.push({ label: 'Typ / przekrój', value: d.typPrzekroj ? d.typPrzekroj : '—' });
-        entries.push({ label: 'Długość', value: d.dlugosc ? d.dlugosc : '—' });
-        entries.push({ label: 'Rodzaj głowic', value: d.rodzajGlowic ? d.rodzajGlowic : '—' });
-        entries.push({ label: 'Ilość głowic', value: d.iloscGlowic ? d.iloscGlowic : '—' });
-        
-        
-        
-        entries.push({ label: 'Mosty SN w Pyskowicach', value: d.mostSNPyskowicach ? 'Tak' : 'Nie' });
+        entries.push({ label: 'Głowica — strona 1', value: d.glowicaStrona1 || '—' });
+        entries.push({ label: 'Głowica — strona 2', value: d.glowicaStrona2 || '—' });
         break;
 
       case 'RYS_AKCEPTACJA':
@@ -711,11 +704,8 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
           { key: 'iloscPol', label: 'Liczba pól rozdzielnicy NN' },
         ],
         MOST: [
-          { key: 'rodzajKabla', label: 'Rodzaj kabla mostu' },
-          { key: 'typPrzekroj', label: 'Typ i przekrój kabla' },
-          { key: 'dlugosc', label: 'Długość mostu kablowego' },
-          { key: 'rodzajGlowic', label: 'Rodzaj głowic kablowych' },
-          { key: 'iloscGlowic', label: 'Liczba głowic kablowych' },
+          { key: 'glowicaStrona1', label: 'Głowica — strona 1' },
+          { key: 'glowicaStrona2', label: 'Głowica — strona 2' },
         ],
         RYS_AKCEPTACJA: [
           { key: 'dataWyslania', label: 'Data wysłania rysunków' },
@@ -825,13 +815,21 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
         return;
       }
 
+      if (item.type === 'MOST') {
+        const firstHead = String(d.glowicaStrona1 || '').trim().toUpperCase();
+        const secondHead = String(d.glowicaStrona2 || '').trim().toUpperCase();
+        const validHeads =
+          (firstHead === 'POLT' && (secondHead === 'RSES' || secondHead === 'RSTI')) ||
+          (secondHead === 'POLT' && (firstHead === 'RSES' || firstHead === 'RSTI'));
+        if (!validHeads) {
+          window.alert('Most kablowy wymaga głowicy POLT po jednej stronie oraz RSES albo RSTI po drugiej.');
+          return;
+        }
+      }
+
       const positiveNumberFields: Record<string, { key: string; label: string }[]> = {
         ROZDZIELNICA_SN: [{ key: 'liczbaPol', label: 'Liczba pól rozdzielnicy SN' }],
         ROZDZIELNICA_NN: [{ key: 'iloscPol', label: 'Liczba pól rozdzielnicy NN' }],
-        MOST: [
-          { key: 'dlugosc', label: 'Długość mostu kablowego' },
-          { key: 'iloscGlowic', label: 'Liczba głowic kablowych' },
-        ],
         DRZWI: [{ key: 'ilosc', label: 'Liczba drzwi' }],
         WSKAZNIKI_ZWARC: [{ key: 'ilosc', label: 'Liczba wskaźników zwarć' }],
         TRANSFORMATOR: [{ key: 'mocKVA', label: 'Moc znamionowa transformatora (kVA)' }],
