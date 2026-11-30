@@ -233,7 +233,7 @@ export const DatabaseManagementModal: React.FC<DatabaseManagementModalProps> = (
             modelsByProducer: data.modelsByProducer || value.modelsByProducer,
           }
         : data[active.responseKey];
-      const normalizedSaved = Array.isArray(savedValue) ? savedValue : value;
+      const normalizedSaved = savedValue === undefined || savedValue === null ? value : savedValue;
       setValue(normalizedSaved);
       setOriginalIds(Array.isArray(normalizedSaved) ? normalizedSaved.map((entry: any) => String(entry?.id ?? '')).filter(Boolean) : []);
       setDirty(false);
@@ -512,7 +512,7 @@ export const DatabaseManagementModal: React.FC<DatabaseManagementModalProps> = (
             <div className="sm:col-span-2">{renderLabel('Opis', <textarea className={inputClass} rows={3} value={String(editor.value.opis ?? '')} onChange={(event) => updateEditor('opis', event.target.value)} /> , true)}</div>
           </>}
           {editor.kind === 'obudowa' && <>
-            {selectField('type', 'Typ obudowy', [{ value: 'NZ', label: 'NZ — obudowa zewnętrzna' }, { value: 'BEK', label: 'BEK — obudowa wewnętrzna' }])}
+            {renderLabel('Typ obudowy', <select className={selectClass} value={String(editor.value.type)} onChange={(event) => { const nextType = event.target.value; updateEditor('type', nextType); if (editor.value.heightTypeLabel === 'Wysokość zewnętrzna obudowy' || editor.value.heightTypeLabel === 'Wysokość wewnętrzna pomieszczeń' || !editor.value.heightTypeLabel) updateEditor('heightTypeLabel', nextType === 'BEK' ? 'Wysokość wewnętrzna pomieszczeń' : 'Wysokość zewnętrzna obudowy'); if (Number(editor.value.height) === 2.66 || Number(editor.value.height) === 2.4) updateEditor('height', nextType === 'BEK' ? 2.4 : 2.66); }}><option value="NZ">NZ — obudowa zewnętrzna</option><option value="BEK">BEK — obudowa wewnętrzna</option></select>)}
             {textField('name', 'Nazwa wariantu')}
             {textField('width', 'Szerokość [m]', false, 'number')}
             {textField('depth', 'Głębokość [m]', false, 'number')}
