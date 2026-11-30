@@ -63,6 +63,20 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
       setNotes(item.notes || '');
 
       const initialDetails = { ...(item.details || {}) };
+      if (item.type === 'MOST') {
+        // Migrate the former short labels to the complete standard head designations.
+        const legacyHeadLabels: Record<string, string> = {
+          POLT: 'POLT 24C/1XI',
+          RSES: 'RSES 525B',
+          RSTI: 'RSTI 5851',
+        };
+        const normalizeHead = (value: unknown) => {
+          const label = String(value || '').trim();
+          return legacyHeadLabels[label.toUpperCase()] || label;
+        };
+        initialDetails.glowicaStrona1 = normalizeHead(initialDetails.glowicaStrona1);
+        initialDetails.glowicaStrona2 = normalizeHead(initialDetails.glowicaStrona2);
+      }
       if (item.type === 'ROZDZIELNICA_SN') {
         if (!initialDetails.konfiguracjaPol) {
           initialDetails.konfiguracjaPol = DEFAULT_SN_CONFIG;
@@ -316,13 +330,10 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
     e.preventDefault();
 
     if (item.type === 'MOST' && status === 'READY') {
-      const firstHead = String(details.glowicaStrona1 || '').trim().toUpperCase();
-      const secondHead = String(details.glowicaStrona2 || '').trim().toUpperCase();
-      const validHeads =
-        (firstHead === 'POLT' && (secondHead === 'RSES' || secondHead === 'RSTI')) ||
-        (secondHead === 'POLT' && (firstHead === 'RSES' || firstHead === 'RSTI'));
-      if (!validHeads) {
-        window.alert('Most kablowy oznaczony jako gotowy wymaga głowicy POLT po jednej stronie oraz RSES albo RSTI po drugiej.');
+      const firstHead = String(details.glowicaStrona1 || '').trim();
+      const secondHead = String(details.glowicaStrona2 || '').trim();
+      if (!firstHead || !secondHead) {
+        window.alert('Most kablowy oznaczony jako gotowy wymaga wpisania typu głowicy po obu stronach.');
         return;
       }
     }
@@ -1011,34 +1022,35 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
               <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">Głowica — strona 1</label>
-                    <select
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">Typ głowicy — strona 1</label>
+                    <input
+                      type="text"
+                      list="most-head-type-options"
                       value={details.glowicaStrona1 || ''}
                       onChange={(e) => handleDetailChange('glowicaStrona1', e.target.value)}
+                      placeholder="Wybierz lub wpisz własny typ"
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-                    >
-                      <option value="">— Wybierz typ głowicy —</option>
-                      <option value="POLT">POLT</option>
-                      <option value="RSES">RSES</option>
-                      <option value="RSTI">RSTI</option>
-                    </select>
+                    />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">Głowica — strona 2</label>
-                    <select
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">Typ głowicy — strona 2</label>
+                    <input
+                      type="text"
+                      list="most-head-type-options"
                       value={details.glowicaStrona2 || ''}
                       onChange={(e) => handleDetailChange('glowicaStrona2', e.target.value)}
+                      placeholder="Wybierz lub wpisz własny typ"
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-                    >
-                      <option value="">— Wybierz typ głowicy —</option>
-                      <option value="POLT">POLT</option>
-                      <option value="RSES">RSES</option>
-                      <option value="RSTI">RSTI</option>
-                    </select>
+                    />
                   </div>
                 </div>
+                <datalist id="most-head-type-options">
+                  <option value="POLT 24C/1XI" />
+                  <option value="RSES 525B" />
+                  <option value="RSTI 5851" />
+                </datalist>
                 <p className="text-[11px] text-slate-500">
-                  Wymagany zestaw: POLT po jednej stronie oraz RSES albo RSTI po drugiej.
+                  Standardowe warianty: POLT 24C/1XI oraz RSES 525B lub RSTI 5851. Możesz też wpisać własne oznaczenie dla niestandardowego przypadku.
                 </p>
               </div>
             )}
