@@ -412,7 +412,7 @@ export const ITEM_DEFINITIONS: ItemTypeDefinition[] = [
     name: 'MOST',
     shortName: 'MOST',
     category: 'element',
-    description: 'Most kablowy SN/nN, typ kabla, długość i głowice kablowe',
+    description: 'Most kablowy SN/nN — głowice po obu stronach oraz data zlecenia i dostawy',
   },
   {
     type: 'SZAFKA_TELEMECHANIKI',
