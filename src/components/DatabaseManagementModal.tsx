@@ -253,7 +253,8 @@ export const DatabaseManagementModal: React.FC<DatabaseManagementModalProps> = (
     else if (kind === 'door') next = { id: makeId('door_variant'), grupa: 'NZ', numer: '', wymiarZewnetrzny: '', swiatloOtworu: '', kolor: '', kraty: '', opis: '' };
     else if (kind === 'obudowa') next = { id: makeId('obudowa_variant'), type: 'NZ', name: '', width: '', depth: '', height: '2.66', heightTypeLabel: 'Wysokość zewnętrzna obudowy', isCustom: true };
     else next = { id: makeId('sn'), type: 'SIEMENS', category: 'TO_DELIVER', rodzaj: '', ilosc: 1, terminDostawy: '', dostarczono: false, nrZamowienia: '', projekt: '', linkedOrderId: '', lokalizacja: '' };
-    const originalId = kind === 'producer' || kind === 'model' ? item?.name : item?.id;\n    setEditor({ kind, value: next, originalId: originalId ? String(originalId) : undefined, parent });
+    const originalId = kind === 'producer' || kind === 'model' ? item?.name : item?.id;
+    setEditor({ kind, value: next, originalId: originalId ? String(originalId) : undefined, parent });
   };
 
   const updateEditor = (key: string, nextValue: any) => {
