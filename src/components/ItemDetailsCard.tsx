@@ -300,10 +300,20 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
         entries.push({ label: 'NN w Pyskowicach', value: d.nnWPyskowicach ? 'Tak' : 'Nie' });
         break;
 
-      case 'MOST':
-        entries.push({ label: 'Głowica — strona 1', value: d.glowicaStrona1 || '—' });
-        entries.push({ label: 'Głowica — strona 2', value: d.glowicaStrona2 || '—' });
+      case 'MOST': {
+        const legacyHeadLabels: Record<string, string> = {
+          POLT: 'POLT 24C/1XI',
+          RSES: 'RSES 525B',
+          RSTI: 'RSTI 5851',
+        };
+        const formatHead = (value: unknown) => {
+          const label = String(value || '').trim();
+          return legacyHeadLabels[label.toUpperCase()] || label || '—';
+        };
+        entries.push({ label: 'Głowica — strona 1', value: formatHead(d.glowicaStrona1) });
+        entries.push({ label: 'Głowica — strona 2', value: formatHead(d.glowicaStrona2) });
         break;
+      }
 
       case 'RYS_AKCEPTACJA':
         
@@ -813,18 +823,6 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
           `Nie można potwierdzić gotowości elementu „${item.name}”. Uzupełnij wymagane pola:\n\n• ${missing.map(({ label }) => label).join('\n• ')}`
         );
         return;
-      }
-
-      if (item.type === 'MOST') {
-        const firstHead = String(d.glowicaStrona1 || '').trim().toUpperCase();
-        const secondHead = String(d.glowicaStrona2 || '').trim().toUpperCase();
-        const validHeads =
-          (firstHead === 'POLT' && (secondHead === 'RSES' || secondHead === 'RSTI')) ||
-          (secondHead === 'POLT' && (firstHead === 'RSES' || firstHead === 'RSTI'));
-        if (!validHeads) {
-          window.alert('Most kablowy wymaga głowicy POLT po jednej stronie oraz RSES albo RSTI po drugiej.');
-          return;
-        }
       }
 
       const positiveNumberFields: Record<string, { key: string; label: string }[]> = {
