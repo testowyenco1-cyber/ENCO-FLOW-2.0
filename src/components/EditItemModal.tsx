@@ -315,6 +315,18 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (item.type === 'MOST' && status === 'READY') {
+      const firstHead = String(details.glowicaStrona1 || '').trim().toUpperCase();
+      const secondHead = String(details.glowicaStrona2 || '').trim().toUpperCase();
+      const validHeads =
+        (firstHead === 'POLT' && (secondHead === 'RSES' || secondHead === 'RSTI')) ||
+        (secondHead === 'POLT' && (firstHead === 'RSES' || firstHead === 'RSTI'));
+      if (!validHeads) {
+        window.alert('Most kablowy oznaczony jako gotowy wymaga głowicy POLT po jednej stronie oraz RSES albo RSTI po drugiej.');
+        return;
+      }
+    }
+
     if (item.type === 'ROZDZIELNICA_SN') {
       const activeModel = details.model || details.typRozdzielnicy || '';
       const selectedProducer = String(details.producent || '').trim();
