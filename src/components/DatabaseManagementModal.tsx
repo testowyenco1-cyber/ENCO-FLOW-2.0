@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   X, Database, Building2, CircuitBoard, Layers, Boxes, RefreshCw, Save,
   AlertCircle, CheckCircle2, ChevronRight, Plus, Pencil, Trash2, Search,
-  Copy, PackageCheck, Truck, Warehouse, ChevronDown, ChevronUp,
+  Copy, ChevronDown, ChevronUp,
 } from 'lucide-react';
 
 type DatabaseKey = 'sn-catalog' | 'door-catalog' | 'obudowa-variants' | 'sn-switchgear';
@@ -253,7 +253,7 @@ export const DatabaseManagementModal: React.FC<DatabaseManagementModalProps> = (
     else if (kind === 'door') next = { id: makeId('door_variant'), grupa: 'NZ', numer: '', wymiarZewnetrzny: '', swiatloOtworu: '', kolor: '', kraty: '', opis: '' };
     else if (kind === 'obudowa') next = { id: makeId('obudowa_variant'), type: 'NZ', name: '', width: '', depth: '', height: '2.66', heightTypeLabel: 'Wysokość zewnętrzna obudowy', isCustom: true };
     else next = { id: makeId('sn'), type: 'SIEMENS', category: 'TO_DELIVER', rodzaj: '', ilosc: 1, terminDostawy: '', dostarczono: false, nrZamowienia: '', projekt: '', linkedOrderId: '', lokalizacja: '' };
-    setEditor({ kind, value: next, originalId: item?.id ? String(item.id) : undefined, parent });
+    const originalId = kind === 'producer' || kind === 'model' ? item?.name : item?.id;\n    setEditor({ kind, value: next, originalId: originalId ? String(originalId) : undefined, parent });
   };
 
   const updateEditor = (key: string, nextValue: any) => {
